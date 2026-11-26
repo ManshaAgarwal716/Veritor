@@ -238,7 +238,7 @@ export default function Home() {
         version: initRes.version,
         status: "accepted",
         stage: "queued",
-        progress_percent: 5,
+        progress_percent: 0,
         message: "Scan requested and queued...",
         created_at: new Date().toISOString(),
       });
@@ -296,6 +296,7 @@ export default function Home() {
   };
 
   const handleNavSelect = (tab: NavTab) => {
+    if (tab === "scanner" && !isScanning) setScanStatus(null);
     setActiveTab(tab);
     setMobileMenuOpen(false);
   };
@@ -306,7 +307,7 @@ export default function Home() {
       <div className="hidden lg:flex shrink-0">
         <Sidebar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleNavSelect}
           hasActiveReport={!!scanReport}
           historyCount={history.length}
           watchlistCount={watchlist.length}
@@ -349,7 +350,7 @@ export default function Home() {
         {/* Top Header */}
         <TopHeader
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleNavSelect}
           scanReport={scanReport}
           backendOnline={backendOnline}
           ollamaOnline={ollamaOnline}
@@ -357,7 +358,7 @@ export default function Home() {
         />
 
         {/* Main Workspace Canvas */}
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 select-text">
+        <main className="command-main flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 select-text">
           <div className="max-w-7xl mx-auto space-y-6">
             {/* Error notification banner */}
             {scanError && (
@@ -385,7 +386,7 @@ export default function Home() {
                   handleStartScan({ ecosystem: eco, package_name: pkg, version: ver });
                 }}
                 onOpenReport={handleSelectHistoryScan}
-                onNavigateToScanner={() => setActiveTab("scanner")}
+                onNavigateToScanner={() => handleNavSelect("scanner")}
                 onNavigateToWatchlist={() => setActiveTab("watchlist")}
               />
             )}
@@ -515,7 +516,7 @@ export default function Home() {
         </main>
 
         {/* Console Status Bar */}
-        <footer className="h-7 border-t border-surface-border bg-surface-900/95 px-4 flex items-center justify-between text-[11px] font-mono text-slate-400 select-none">
+        <footer className="console-footer h-7 border-t border-surface-border bg-surface-900/95 px-4 flex items-center justify-between text-[11px] font-mono text-slate-400 select-none">
           <div className="flex items-center gap-2">
             <span className="font-bold text-slate-300">Veritor Security Console</span>
             <span>•</span>

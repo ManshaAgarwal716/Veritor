@@ -9,6 +9,7 @@ import {
   addToWatchlist as apiAddToWatchlist,
   getWatchlist as apiGetWatchlist,
   removeFromWatchlist as apiRemoveFromWatchlist,
+  normalizeRiskLevel,
 } from "./api";
 import { Ecosystem, ScanHistoryItem, WatchlistItem } from "./types";
 
@@ -22,7 +23,10 @@ export function getScanHistory(): ScanHistoryItem[] {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map((item: ScanHistoryItem) => ({
+      ...item,
+      risk_level: item.risk_level !== null && item.risk_level !== undefined ? normalizeRiskLevel(item.risk_level) : item.risk_level,
+    })) : [];
   } catch {
     return [];
   }

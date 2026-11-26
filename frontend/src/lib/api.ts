@@ -11,6 +11,8 @@ import {
   ScanFilesResponse,
   ScanFindingsResponse,
   ScanReportResponse,
+  RiskLevel,
+  FindingSeverity,
   ScanRequest,
   ScanResponse,
   ScanStatusResponse,
@@ -107,6 +109,72 @@ export async function getScanStatus(scanId: string): Promise<ScanStatusResponse>
   return handleResponse<ScanStatusResponse>(res);
 }
 
+const RISK_LEVELS: RiskLevel[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const FINDING_SEVERITIES: FindingSeverity[] = ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const CONFIDENCE_LEVELS = ["LOW", "MEDIUM", "HIGH"];
+
+export function normalizeRiskLevel(level: unknown): RiskLevel {
+  if (typeof level === "number") return RISK_LEVELS[level] ?? "LOW";
+  if (typeof level === "string" && RISK_LEVELS.includes(level as RiskLevel)) return level as RiskLevel;
+  return "LOW";
+}
+
+function normalizeReport(report: ScanReportResponse): ScanReportResponse {
+  const rawRisk = report.risk as unknown as (typeof report.risk & {
+    level: number | string;
+    confidence: number | string;
+    factors?: Array<{ id?: string; factor?: string; explanation?: string; details?: string; points: number }>;
+  });
+  const rawSummary = report.comparison?.summary as unknown as Record<string, number> | undefined;
+  const rawSource = report.source_match as unknown as { repository?: { owner: string; name: string }; repository_url?: string } | null;
+  const rawAI = report.ai as unknown as { status?: string; summary?: string; enabled?: boolean; triage_summary?: string } | null;
+  return {
+    ...report,
+    risk: rawRisk ? {
+      ...rawRisk,
+      level: normalizeRiskLevel(rawRisk.level),
+      confidence: rawRisk.confidence,
+      factors: (rawRisk.factors ?? []).map((factor) => {
+        const raw = factor as unknown as { id?: string; factor?: string; explanation?: string; details?: string; points: number };
+        return { factor: raw.factor ?? raw.id ?? "Risk factor", details: raw.details ?? raw.explanation ?? "", points: raw.points };
+      }),
+    } : null,
+    comparison: report.comparison && rawSummary ? {
+      ...report.comparison,
+      summary: {
+        ...report.comparison.summary,
+        total_package_files: rawSummary.total_package_files ?? (rawSummary.identical ?? 0) + (rawSummary.added ?? 0) + (rawSummary.modified ?? 0) + (rawSummary.binary_different ?? 0),
+        total_source_files: rawSummary.total_source_files ?? (rawSummary.identical ?? 0) + (rawSummary.removed ?? 0) + (rawSummary.modified ?? 0) + (rawSummary.binary_different ?? 0),
+        added_files: rawSummary.added_files ?? rawSummary.added ?? 0,
+        modified_files: rawSummary.modified_files ?? rawSummary.modified ?? 0,
+        removed_files: rawSummary.removed_files ?? rawSummary.removed ?? 0,
+        identical_files: rawSummary.identical_files ?? rawSummary.identical ?? 0,
+      },
+    } : report.comparison,
+    source_match: rawSource ? {
+      ...report.source_match,
+      repository_url: rawSource.repository_url ?? (rawSource.repository ? `https://github.com/${rawSource.repository.owner}/${rawSource.repository.name}` : undefined),
+    } : report.source_match,
+    security: report.security ? {
+      ...report.security,
+      findings: report.security.findings.map((finding) => {
+        const severity = finding.severity as unknown;
+        const confidence = finding.confidence as unknown;
+        return {
+          ...finding,
+          severity: typeof severity === "number" ? FINDING_SEVERITIES[severity] ?? "INFO" : finding.severity,
+          confidence: typeof confidence === "number" && Number.isInteger(confidence) && confidence <= 2 ? CONFIDENCE_LEVELS[confidence] : finding.confidence,
+        };
+      }),
+    } : report.security,
+    ai: rawAI ? {
+      ...report.ai,
+      enabled: rawAI.enabled ?? rawAI.status === "completed",
+      triage_summary: rawAI.triage_summary ?? rawAI.summary,
+    } : report.ai,
+  };
+}
+
 /**
  * Fetch full integrity report once scan has completed.
  * GET /api/v1/scans/{scan_id}/report
@@ -119,7 +187,7 @@ export async function getScanReport(scanId: string): Promise<ScanReportResponse>
       "Content-Type": "application/json",
     },
   });
-  return handleResponse<ScanReportResponse>(res);
+  return normalizeReport(await handleResponse<ScanReportResponse>(res));
 }
 
 /**

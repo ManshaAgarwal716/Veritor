@@ -22,7 +22,7 @@ export function AIInvestigatorView({
   const isEnabled = ai?.enabled ?? false;
 
   return (
-    <div className="w-full space-y-6 font-mono text-xs">
+    <div className="w-full space-y-6 font-sans text-xs view-enter">
       {/* Header Card */}
       <div className="p-6 rounded-xl bg-violet-950/30 border border-violet-800/50 shadow-lg space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-violet-800/40 pb-4">
@@ -46,7 +46,7 @@ export function AIInvestigatorView({
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                Local LLM ({ai?.model || "qwen2.5-coder:7b"}) analyzing differential AST evidence
+                {isEnabled ? `Local LLM (${ai?.model || "qwen2.5-coder:7b"}) analyzed differential AST evidence` : "Local AI analysis unavailable; deterministic evidence remains available"}
               </p>
             </div>
           </div>
@@ -68,7 +68,7 @@ export function AIInvestigatorView({
       </div>
 
       {/* Triage Summary */}
-      {ai?.triage_summary && (
+      {isEnabled && ai?.triage_summary && (
         <div className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-2">
           <h3 className="text-white font-bold text-sm flex items-center gap-2">
             <Cpu className="w-4 h-4 text-violet-400" />
@@ -127,11 +127,11 @@ export function AIInvestigatorView({
       ) : (
         <div className="p-12 rounded-xl bg-surface-850 border border-surface-border text-center space-y-2">
           <Sparkles className="w-8 h-8 mx-auto text-violet-400" />
-          <h4 className="text-white font-bold text-sm">No Behavioral Anomalies Flagged</h4>
+          <h4 className="text-white font-bold text-sm">{isEnabled ? "No Behavioral Anomalies Flagged" : "AI Analysis Unavailable"}</h4>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
             {isEnabled
               ? "The AI investigator found no ambiguous patterns requiring deep contextual reasoning."
-              : "AI analysis was skipped or ran in deterministic-only mode."}
+              : "The local AI service did not complete this analysis. Review deterministic findings, comparison, and provenance instead."}
           </p>
         </div>
       )}

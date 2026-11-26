@@ -86,7 +86,7 @@ export function SettingsView() {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-mono text-xs">
+    <div className="w-full max-w-3xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-sans text-xs view-enter">
       <div className="flex items-center justify-between border-b border-surface-border pb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-1.5 rounded bg-violet-950/60 border border-violet-800 text-violet-400">
@@ -141,7 +141,7 @@ export function SettingsView() {
               value={apiUrl}
               onChange={(e) => setApiUrl(e.target.value)}
               placeholder="http://127.0.0.1:8000"
-              className="w-full px-3 py-2 rounded-lg bg-surface-950 border border-surface-border text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
+              className="w-full px-3 py-2 rounded-lg bg-surface-950 border border-surface-border font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
             />
           </div>
         </div>
@@ -179,7 +179,7 @@ export function SettingsView() {
               value={ollamaUrl}
               onChange={(e) => setOllamaUrl(e.target.value)}
               placeholder="http://127.0.0.1:11434"
-              className="w-full px-3 py-2 rounded-lg bg-surface-950 border border-surface-border text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
+              className="w-full px-3 py-2 rounded-lg bg-surface-950 border border-surface-border font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
             />
           </div>
 

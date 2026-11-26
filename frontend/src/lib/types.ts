@@ -126,7 +126,7 @@ export interface SecurityFinding {
   severity: FindingSeverity;
   evidence: string;
   explanation: string;
-  confidence: number;
+  confidence: number | string;
   recommended_action: string;
 }
 
@@ -156,7 +156,7 @@ export interface RiskAssessment {
   floors: RiskFloor[];
   recommendations: string[];
   limitations: string[];
-  confidence: number;
+  confidence: number | string;
   completeness: "COMPLETE" | "PARTIAL" | string;
 }
 

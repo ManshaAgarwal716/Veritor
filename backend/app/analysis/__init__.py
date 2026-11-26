@@ -15,7 +15,6 @@ from app.analysis.models import (
     Severity,
 )
 from app.analysis.rules import RULES, Rule
-from app.analysis.service import ReleaseAnalysis, analyze_release
 
 __all__ = [
     "AnalysisGap",
@@ -38,3 +37,11 @@ __all__ = [
     "scan_source",
     "scannable_language",
 ]
+
+
+def __getattr__(name: str):
+    if name in {"ReleaseAnalysis", "analyze_release"}:
+        from app.analysis.service import ReleaseAnalysis, analyze_release
+
+        return {"ReleaseAnalysis": ReleaseAnalysis, "analyze_release": analyze_release}[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

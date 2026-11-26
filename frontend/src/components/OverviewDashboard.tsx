@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { CrimsonWave } from "./CrimsonWave";
 import {
   ShieldAlert,
   ShieldCheck,
@@ -91,13 +92,23 @@ export function OverviewDashboard({
     {
       ecosystem: "npm",
       name: "event-stream",
-      version: "3.3.6",
+      version: "3.3.5",
       tag: "Supply Chain Incident",
     },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 dashboard-enter">
+      <section className="command-hero">
+        <CrimsonWave />
+        <div className="command-hero-content">
+          <div className="eyebrow"><span className="status-spark" /> VERITOR / SECURITY INTELLIGENCE</div>
+          <h1>Your software.<br /><em>Under surveillance.</em></h1>
+          <p>Inspect published packages against their source, trace suspicious changes, and verify your software supply chain.</p>
+          <button type="button" className="hero-action" onClick={onNavigateToScanner}>Analyze a package <ArrowRight className="w-4 h-4" /></button>
+        </div>
+        <div className="hero-coordinate">SYS / INTEGRITY ENGINE <span>01 — 06</span></div>
+      </section>
       {/* Top Threat Intel Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Scans */}

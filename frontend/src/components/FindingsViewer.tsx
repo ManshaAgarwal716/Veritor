@@ -70,7 +70,7 @@ export function FindingsViewer({
   };
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 view-enter findings-view">
       {/* Top Severity Filter Bar */}
       <div className="p-4 rounded-xl bg-surface-850 border border-surface-border flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -118,7 +118,7 @@ export function FindingsViewer({
             return (
               <div
                 key={idx}
-                className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-3.5 font-mono shadow-md hover:border-violet-600/40 transition-colors"
+                className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-3.5 font-sans shadow-md hover:border-violet-600/40 transition-colors"
               >
                 {/* Header: Rule ID, Severity, File Location */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-3">
@@ -130,16 +130,16 @@ export function FindingsViewer({
                     >
                       {finding.severity}
                     </span>
-                    <span className="font-bold text-white text-sm">
+                    <span className="font-bold font-mono text-white text-sm">
                       {finding.rule_id}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      Confidence: {(finding.confidence * 100).toFixed(0)}%
+                      Confidence: {typeof finding.confidence === "number" ? `${(finding.confidence * 100).toFixed(0)}%` : finding.confidence}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-400 truncate max-w-xs sm:max-w-md">
+                    <span className="font-mono text-slate-400 truncate max-w-xs sm:max-w-md">
                       {finding.path}:{finding.line}
                     </span>
                     {onSelectFile && (
@@ -202,7 +202,7 @@ export function FindingsViewer({
           })}
         </div>
       ) : (
-        <div className="p-12 rounded-xl bg-surface-850 border border-surface-border text-center font-mono space-y-2">
+        <div className="p-12 rounded-xl bg-surface-850 border border-surface-border text-center font-sans space-y-2">
           <ShieldAlert className="w-8 h-8 mx-auto text-emerald-400" />
           <h4 className="text-white font-bold text-sm">No Security Findings Detected</h4>
           <p className="text-xs text-slate-400 max-w-md mx-auto">
@@ -213,7 +213,7 @@ export function FindingsViewer({
 
       {/* Analysis Gaps Section */}
       {gaps.length > 0 && (
-        <div className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-3 font-mono text-xs">
+        <div className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-3 font-sans text-xs">
           <div className="flex items-center gap-2 text-amber-400 font-bold">
             <AlertTriangle className="w-4 h-4" />
             <span>Analysis Gaps &amp; Scanner Limitations ({gaps.length})</span>
@@ -225,7 +225,7 @@ export function FindingsViewer({
             {gaps.map((gap, i) => (
               <div key={i} className="p-2.5 rounded bg-surface-950 border border-surface-border flex items-start gap-2">
                 <span className="text-slate-500">•</span>
-                <span className="text-slate-300 font-semibold">{gap.path}:</span>
+                <span className="text-slate-300 font-semibold font-mono">{gap.path}:</span>
                 <span className="text-slate-400">{gap.reason}</span>
               </div>
             ))}

@@ -34,13 +34,13 @@ export function LandingHero({ onSelectSample }: LandingHeroProps) {
     {
       ecosystem: "npm",
       name: "event-stream",
-      version: "3.3.6",
+      version: "3.3.5",
       tag: "Historical Supply Chain Incident",
     },
   ];
 
   return (
-    <div className="p-5 rounded-lg bg-surface-850 border border-surface-border">
+    <div className="p-5 rounded-lg bg-surface-850 border border-surface-border scanner-intro view-enter">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-violet-950/60 border border-violet-800/60 text-[11px] font-mono text-violet-300">
