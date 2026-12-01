@@ -87,7 +87,7 @@ export function ProvenanceCard({
   const StatusIcon = statusConfig.icon;
 
   return (
-    <div className="w-full space-y-6 font-mono text-xs">
+    <div className="w-full space-y-6 font-sans text-xs">
       {/* Main Status Header Card */}
       <div className={`p-6 rounded-xl border ${statusConfig.bg} ${statusConfig.border} shadow-lg space-y-4`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border pb-4">

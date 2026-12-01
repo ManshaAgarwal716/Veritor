@@ -1,0 +1,41 @@
+databases:
+  - name: veritor-preview-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    ipAllowList: []
+
+services:
+  - type: web
+    name: veritor-preview-api
+    runtime: docker
+    rootDir: backend
+    branch: codex/veritor-production
+    region: singapore
+    plan: free
+    healthCheckPath: /ready
+    envVars:
+      - key: VERITOR_DATABASE_URL
+        fromDatabase:
+          name: veritor-preview-db
+          property: connectionString
+      - key: VERITOR_REQUIRE_DATABASE
+        value: "true"
+      - key: VERITOR_CORS_ORIGINS
+        value: '["https://veritor-nine.vercel.app"]'
+      - key: VERITOR_PUBLIC_WRITE_REQUESTS_PER_HOUR
+        value: "20"
+      - key: VERITOR_MAX_ACTIVE_SCANS
+        value: "2"
+      - key: VERITOR_REGISTRY_MAX_ARTIFACT_BYTES
+        value: "67108864"
+      - key: VERITOR_REGISTRY_MAX_SOURCE_ARCHIVE_BYTES
+        value: "134217728"
+      - key: VERITOR_EXTRACTION_MAX_ARCHIVE_BYTES
+        value: "134217728"
+      - key: VERITOR_EXTRACTION_MAX_TOTAL_BYTES
+        value: "268435456"
+      - key: VERITOR_EXTRACTION_MAX_FILE_BYTES
+        value: "67108864"
+      - key: VERITOR_EXTRACTION_MAX_ENTRIES
+        value: "20000"

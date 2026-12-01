@@ -1,5 +1,7 @@
 """Veritor static security analysis engine."""
 
+from typing import Any
+
 from app.analysis.analyzer import analyze_package
 from app.analysis.js_scanner import Hit, Signal, scan_source, scannable_language
 from app.analysis.lifecycle import check_lifecycle
@@ -16,7 +18,6 @@ from app.analysis.models import (
 )
 from app.analysis.py_scanner import scan_python
 from app.analysis.rules import RULES, Rule
-from app.analysis.service import ReleaseAnalysis, analyze_release
 
 __all__ = [
     "AnalysisGap",
@@ -40,3 +41,11 @@ __all__ = [
     "scan_source",
     "scannable_language",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name in {"ReleaseAnalysis", "analyze_release"}:
+        from app.analysis.service import ReleaseAnalysis, analyze_release
+
+        return {"ReleaseAnalysis": ReleaseAnalysis, "analyze_release": analyze_release}[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

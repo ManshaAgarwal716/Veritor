@@ -41,7 +41,7 @@ export function ProgressTracker({ status, onRetry }: ProgressTrackerProps) {
   const isCompleted = status.status === "completed";
 
   return (
-    <div className="w-full max-w-3xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-2xl space-y-6">
+    <div className="w-full max-w-3xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-2xl space-y-6 scan-progress view-enter">
       {/* Header telemetry */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border pb-4">
         <div>
@@ -97,7 +97,7 @@ export function ProgressTracker({ status, onRetry }: ProgressTrackerProps) {
                 ? "bg-emerald-500"
                 : "bg-gradient-to-r from-violet-600 via-violet-500 to-lavender-400"
             }`}
-            style={{ width: `${Math.max(5, Math.min(100, status.progress_percent))}%` }}
+            style={{ width: `${Math.max(0, Math.min(100, status.progress_percent))}%` }}
           />
         </div>
       </div>

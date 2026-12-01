@@ -139,7 +139,7 @@ export function ReportDashboard({
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 view-enter investigation-view">
       {/* Top Banner Card */}
       <div className="p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -148,7 +148,7 @@ export function ReportDashboard({
               <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-violet-950/60 text-violet-300 border border-violet-800">
                 {report.ecosystem}
               </span>
-              <h1 className="text-xl sm:text-2xl font-bold font-mono text-white">
+              <h1 className="text-xl sm:text-2xl font-bold font-sans text-white">
                 {report.package_name}
               </h1>
               <span className="text-sm sm:text-base font-mono text-slate-400">
@@ -282,23 +282,20 @@ export function ReportDashboard({
           {/* Key Metrics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Risk Score Dial Card */}
-            <div className={`p-5 rounded-xl border ${colors.bg} ${colors.border} flex flex-col justify-between`}>
+            <div className={`p-5 rounded-xl border ${colors.bg} ${colors.border} flex flex-col justify-between risk-panel`}>
               <div>
                 <span className="text-xs uppercase font-mono tracking-wider text-slate-400">
                   Risk Assessment
                 </span>
-                <div className="flex items-baseline gap-2 mt-2">
-                  <span className={`text-4xl font-extrabold font-mono ${colors.text}`}>
-                    {score}
-                  </span>
-                  <span className="text-xs font-mono text-slate-400">/ 100</span>
+                <div className="risk-dial" style={{ "--risk-angle": `${Math.max(0, Math.min(100, score)) * 3.6}deg`, "--risk-color": colors.gauge } as React.CSSProperties}>
+                  <div className="risk-dial-center"><span className={`text-4xl font-extrabold font-mono ${colors.text}`}>{score}</span><span className="text-xs font-mono text-slate-400">/ 100</span></div>
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-surface-border text-xs font-mono text-slate-300">
                 Level: <span className={`font-bold ${colors.text}`}>{level}</span>
                 {risk?.confidence !== undefined && (
                   <span className="text-slate-400 block mt-0.5">
-                    Confidence: {(risk.confidence * 100).toFixed(0)}%
+                    Confidence: {typeof risk.confidence === "number" ? `${(risk.confidence * 100).toFixed(0)}%` : risk.confidence}
                   </span>
                 )}
               </div>
@@ -312,18 +309,18 @@ export function ReportDashboard({
                 </span>
                 <div className="flex items-baseline gap-3 mt-2 font-mono">
                   <span className="text-2xl font-bold text-emerald-400">
-                    +{comparison?.summary?.added_files ?? 0}
+                    +{comparison?.summary?.added_files ?? "—"}
                   </span>
                   <span className="text-2xl font-bold text-amber-400">
-                    ~{comparison?.summary?.modified_files ?? 0}
+                    ~{comparison?.summary?.modified_files ?? "—"}
                   </span>
                   <span className="text-2xl font-bold text-slate-400">
-                    ={comparison?.summary?.identical_files ?? 0}
+                    ={comparison?.summary?.identical_files ?? "—"}
                   </span>
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-surface-border text-xs font-mono text-slate-400">
-                <span>{comparison?.summary?.total_package_files ?? 0} files in package</span>
+                <span>{comparison?.summary ? `${comparison.summary.total_package_files} files in package` : "Source comparison unavailable"}</span>
               </div>
             </div>
 
@@ -381,7 +378,7 @@ export function ReportDashboard({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-surface-border pb-3">
                 <div className="flex items-center gap-2">
                   <GitBranch className="w-4 h-4 text-violet-400" />
-                  <h3 className="font-mono text-sm font-semibold text-white">
+                  <h3 className="font-sans text-sm font-semibold text-white">
                     Release Evolution: {comparisonData.base_version} → {comparisonData.head_version}
                   </h3>
                 </div>
@@ -405,7 +402,7 @@ export function ReportDashboard({
                 </div>
               </div>
 
-              <p className="text-xs font-mono text-slate-300 leading-relaxed">
+              <p className="text-xs font-sans text-slate-300 leading-relaxed">
                 {comparisonData.summary}
               </p>
 
@@ -465,7 +462,7 @@ export function ReportDashboard({
             {/* Contributing Factors */}
             <div className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-4">
               <div className="flex items-center justify-between border-b border-surface-border pb-3">
-                <h3 className="font-mono text-sm font-semibold text-white flex items-center gap-2">
+                <h3 className="font-sans text-sm font-semibold text-white flex items-center gap-2">
                   <Layers className="w-4 h-4 text-violet-400" />
                   Contributing Risk Factors
                 </h3>
@@ -479,7 +476,7 @@ export function ReportDashboard({
                   {risk.factors.map((f, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-lg bg-surface-950 border border-surface-border text-xs font-mono flex items-start justify-between gap-3"
+                      className="p-3 rounded-lg bg-surface-950 border border-surface-border text-xs font-sans flex items-start justify-between gap-3"
                     >
                       <div>
                         <span className="font-semibold text-slate-200">{f.factor}</span>
@@ -509,7 +506,7 @@ export function ReportDashboard({
             {/* Recommendations & Limitations */}
             <div className="p-5 rounded-xl bg-surface-850 border border-surface-border space-y-4">
               <div className="flex items-center justify-between border-b border-surface-border pb-3">
-                <h3 className="font-mono text-sm font-semibold text-white flex items-center gap-2">
+                <h3 className="font-sans text-sm font-semibold text-white flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-lavender-400" />
                   Actionable Recommendations
                 </h3>
@@ -520,7 +517,7 @@ export function ReportDashboard({
                   {risk.recommendations.map((rec, i) => (
                     <li
                       key={i}
-                      className="p-3 rounded-lg bg-surface-950 border border-surface-border text-xs font-mono text-slate-300 flex items-start gap-2.5"
+                      className="p-3 rounded-lg bg-surface-950 border border-surface-border text-xs font-sans text-slate-300 flex items-start gap-2.5"
                     >
                       <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
                       <span>{rec}</span>

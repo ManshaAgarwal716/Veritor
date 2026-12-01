@@ -12,7 +12,7 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
-import { checkWatchlistUpdates } from "../lib/api";
+import { checkWatchlistUpdates, normalizeRiskLevel } from "../lib/api";
 import {
   addWatchlistItem,
   removeWatchlistItem,
@@ -85,7 +85,7 @@ export function WatchlistView({
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-mono text-xs">
+    <div className="w-full max-w-5xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-sans text-xs view-enter">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border pb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-1.5 rounded bg-violet-950/60 border border-violet-800 text-violet-400">
@@ -129,7 +129,7 @@ export function WatchlistView({
           <span>Monitor New Package</span>
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <select
               value={newEcosystem}
@@ -151,15 +151,6 @@ export function WatchlistView({
             />
           </div>
 
-          <div>
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-medium text-xs transition-colors shadow-sm"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Watch</span>
-            </button>
-          </div>
         </div>
 
         <div>
@@ -170,6 +161,13 @@ export function WatchlistView({
             placeholder="Optional context / notes (e.g. Production microservice dependency)"
             className="w-full px-3 py-1.5 rounded-lg bg-surface-950 border border-surface-border text-slate-300 placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500"
           />
+        </div>
+
+        <div className="flex justify-end">
+          <button type="submit" className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-medium text-xs transition-colors shadow-sm">
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Watch</span>
+          </button>
         </div>
 
         {error && (
@@ -195,7 +193,7 @@ export function WatchlistView({
               {watchlist.map((item) => (
                 <tr key={item.id} className="hover:bg-surface-800/40 transition-colors">
                   <td className="py-3 px-3">
-                    <div className="font-bold text-slate-200">{item.package_name}</div>
+                    <div className="font-bold font-mono text-slate-200">{item.package_name}</div>
                     {item.notes && <div className="text-[10px] text-slate-400 truncate max-w-xs">{item.notes}</div>}
                   </td>
                   <td className="py-3 px-3">
@@ -228,7 +226,7 @@ export function WatchlistView({
                   <td className="py-3 px-3">
                     {item.last_risk_score !== undefined && item.last_risk_score !== null ? (
                       <span className="px-2 py-0.5 rounded text-[10px] bg-surface-950 text-slate-300 border border-surface-border">
-                        {item.last_risk_score}/100 ({String(item.last_risk_level || "UNKNOWN")})
+                        {item.last_risk_score}/100 ({item.last_risk_level !== null && item.last_risk_level !== undefined ? normalizeRiskLevel(item.last_risk_level) : "UNKNOWN"})
                       </span>
                     ) : (
                       <span className="text-slate-500">—</span>

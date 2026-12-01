@@ -29,7 +29,7 @@ const SEMVER_REGEX =
 const SAMPLE_PRESETS: { ecosystem: Ecosystem; name: string; version: string; note: string }[] = [
   { ecosystem: "npm", name: "left-pad", version: "1.3.0", note: "Clean npm package" },
   { ecosystem: "npm", name: "chalk", version: "5.3.0", note: "ESM bundled release" },
-  { ecosystem: "npm", name: "event-stream", version: "3.3.6", note: "flatmap-stream incident" },
+  { ecosystem: "npm", name: "event-stream", version: "3.3.5", note: "flatmap-stream incident" },
   { ecosystem: "pypi", name: "requests", version: "2.31.0", note: "Authoritative PyPI lib" },
 ];
 
@@ -103,7 +103,7 @@ export function ScannerForm({
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto my-6 p-5 sm:p-6 rounded-xl bg-surface-850 border border-surface-border shadow-2xl relative">
+    <div className="w-full max-w-3xl mx-auto my-6 p-5 sm:p-6 rounded-xl bg-surface-850 border border-surface-border shadow-2xl relative scan-console view-enter">
       {/* Top Header & Ecosystem Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-surface-border pb-4">
         <div className="flex items-center gap-2.5">

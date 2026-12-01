@@ -37,7 +37,7 @@ export function ScanHistoryView({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-mono text-xs">
+    <div className="w-full max-w-4xl mx-auto my-6 p-6 rounded-xl bg-surface-850 border border-surface-border shadow-xl space-y-6 font-sans text-xs view-enter">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-border pb-4">
         <div className="flex items-center gap-2.5">
           <div className="p-1.5 rounded bg-violet-950/60 border border-violet-800 text-violet-400">
@@ -89,10 +89,10 @@ export function ScanHistoryView({
                   onClick={() => onSelectScan(item)}
                   className="hover:bg-surface-800/50 cursor-pointer transition-colors group"
                 >
-                  <td className="py-3 px-3 font-bold text-slate-200 group-hover:text-violet-300 transition-colors">
+                  <td className="py-3 px-3 font-bold font-mono text-slate-200 group-hover:text-violet-300 transition-colors">
                     {item.package_name}
                   </td>
-                  <td className="py-3 px-3 text-slate-400">
+                  <td className="py-3 px-3 font-mono text-slate-400">
                     {item.version}
                   </td>
                   <td className="py-3 px-3">

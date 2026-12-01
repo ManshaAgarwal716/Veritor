@@ -300,3 +300,31 @@ test("checkOllamaConnection: reports connected status and available models", asy
     fetchMock.restore();
   }
 });
+
+test("getScanReport maps backend risk enums and comparison counts", async () => {
+  const fetchMock = mockFetch(async () => new Response(JSON.stringify({
+    scan_id: "scan-1",
+    ecosystem: "npm",
+    package_name: "example",
+    version: "1.0.0",
+    status: "completed",
+    risk: { score: 5, level: 0, confidence: "MEDIUM", factors: [{ id: "SOURCE_LOOKUP_FAILED", explanation: "Source unavailable", points: 5 }], floors: [], recommendations: [], limitations: [] },
+    comparison: { summary: { identical: 10, added: 1, modified: 2, removed: 3 }, files: [] },
+    security: { findings: [{ rule_id: "OBF-002", path: "a.js", line: 9, severity: 1, confidence: 1, evidence: "x", explanation: "Encoded", recommended_action: "Review" }], gaps: [] },
+    source_match: { repository: { owner: "owner", name: "repo" } },
+    created_at: "2026-11-26T00:00:00Z"
+  }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  try {
+    const report = await api.getScanReport("scan-1");
+    assert.equal(report.risk.level, "LOW");
+    assert.equal(report.risk.confidence, "MEDIUM");
+    assert.equal(report.risk.factors[0].factor, "SOURCE_LOOKUP_FAILED");
+    assert.equal(report.comparison.summary.total_package_files, 13);
+    assert.equal(report.comparison.summary.identical_files, 10);
+    assert.equal(report.security.findings[0].severity, "LOW");
+    assert.equal(report.security.findings[0].confidence, "MEDIUM");
+    assert.equal(report.source_match.repository_url, "https://github.com/owner/repo");
+  } finally {
+    fetchMock.restore();
+  }
+});

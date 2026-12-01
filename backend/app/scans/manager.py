@@ -9,6 +9,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import httpx
+from fastapi import HTTPException
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.adapters.npm import NpmAdapter
@@ -37,9 +38,19 @@ from app.schemas.scans import (
     ScanState,
     ScanStatusResponse,
 )
+from app.scoring.risk import RiskLevel
 from app.source import MultiHostSourceResolver
 
 logger = logging.getLogger(__name__)
+
+
+def _risk_level_name(value: Any) -> str | None:
+    """Use the public risk label for new and previously stored numeric levels."""
+    if value is None:
+        return None
+    if isinstance(value, (int, RiskLevel)) or (isinstance(value, str) and value.isdigit()):
+        return RiskLevel(int(value)).name
+    return str(value)
 
 
 class ScanNotFoundError(Exception):
@@ -95,6 +106,12 @@ class ScanManager:
         )
 
         async with self._lock:
+            active_count = sum(
+                scan.status in (ScanState.ACCEPTED, ScanState.RUNNING)
+                for scan in self._scans.values()
+            )
+            if active_count >= self.settings.max_active_scans:
+                raise HTTPException(status_code=429, detail="Too many scans in progress")
             self._scans[scan_id] = record
 
         # Persist to DB if configured
@@ -116,6 +133,9 @@ class ScanManager:
                     session.commit()
             except Exception as exc:
                 logger.warning("Could not persist initial scan %s to DB: %s", scan_id, exc)
+                if self.settings.require_database:
+                    self._scans.pop(scan_id, None)
+                    raise
 
         # Launch background task
         task = asyncio.create_task(self._run_scan(scan_id))
@@ -163,6 +183,8 @@ class ScanManager:
                         session.commit()
                 except Exception as exc:
                     logger.debug("Could not update progress in DB for scan %s: %s", scan_id, exc)
+                    if self.settings.require_database:
+                        raise
 
         try:
             read_timeout = self.settings.registry_read_timeout_seconds
@@ -268,6 +290,8 @@ class ScanManager:
                         session.commit()
                 except Exception as exc:
                     logger.warning("Could not persist completed scan %s to DB: %s", scan_id, exc)
+                    if self.settings.require_database:
+                        raise
 
         except Exception as exc:
             logger.exception("Scan %s failed: %s", scan_id, exc)
@@ -647,7 +671,7 @@ class ScanManager:
                             "notes": e.notes,
                             "last_scanned_version": e.last_scanned_version,
                             "last_risk_score": e.last_risk_score,
-                            "last_risk_level": e.last_risk_level,
+                            "last_risk_level": _risk_level_name(e.last_risk_level),
                             "latest_version": e.latest_version,
                             "has_update": e.has_update,
                             "last_checked_at": (
@@ -660,6 +684,8 @@ class ScanManager:
                     ]
             except Exception as exc:
                 logger.warning("Error retrieving watchlist from DB: %s", exc)
+                if self.settings.require_database:
+                    raise
 
         return list(self._in_memory_watchlist.values())
 
@@ -709,7 +735,7 @@ class ScanManager:
                                 rep.risk if isinstance(rep.risk, dict) else rep.risk.model_dump()
                             )
                             e.last_risk_score = r_dict.get("score")
-                            e.last_risk_level = r_dict.get("level")
+                            e.last_risk_level = _risk_level_name(r_dict.get("level"))
                             item["last_risk_score"] = e.last_risk_score
                             item["last_risk_level"] = e.last_risk_level
 
@@ -723,6 +749,8 @@ class ScanManager:
                     return item
             except Exception as exc:
                 logger.warning("Error saving watchlist entry to DB: %s", exc)
+                if self.settings.require_database:
+                    raise
 
         # Check if there is already a completed scan for this package in memory
         matching_scans = [
@@ -743,7 +771,7 @@ class ScanManager:
                     else latest.report.risk.model_dump()
                 )
                 item["last_risk_score"] = r_dict.get("score")
-                item["last_risk_level"] = r_dict.get("level")
+                item["last_risk_level"] = _risk_level_name(r_dict.get("level"))
 
         self._in_memory_watchlist[entry_id] = item
         return item
@@ -761,6 +789,8 @@ class ScanManager:
                         return True
             except Exception as exc:
                 logger.warning("Error deleting watchlist entry from DB: %s", exc)
+                if self.settings.require_database:
+                    raise
 
         if entry_id in self._in_memory_watchlist:
             del self._in_memory_watchlist[entry_id]
